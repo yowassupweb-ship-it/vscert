@@ -1,0 +1,9 @@
+.env*
+.git
+.next*
+*.log
+*.tsbuildinfo
+node_modules
+preview
+export
+tests
