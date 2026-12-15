@@ -1,7 +1,7 @@
 "use client";
 
 import {useEffect, useState, useRef, type FormEvent} from "react";
-import {type Gift, sample, letters, WISH_LIMIT, surprise, checkGift, printDate, plusYear, assets, type Wrapping} from "./data";
+import {type Gift, sample, letters, WISH_LIMIT, surprise, checkGift, printDate, plusYear, assets, themes, type Wrapping} from "./data";
 import ArcPicker, {Glyph} from "./ArcPicker";
 import Certificate, {printLayout} from "./Certificate";
 import {saveHTML} from "./standalone";
@@ -27,7 +27,10 @@ export default function Page() {
   const wishLength=letters(gift.wish).length;
   const [editing, setEditing] = useState(!standaloneEditor);
   useEffect(()=>{
-    if(!assets && new URLSearchParams(location.search).get("editor")==="1"){
+    const params=new URLSearchParams(location.search);
+    const design=params.get("design");
+    if(design && Object.hasOwn(themes,design))setGift(item=>({...item,design:design as Gift["design"]}));
+    if(!assets && params.get("editor")==="1"){
       setOfflineEditor(true);
       setEditing(false);
     }

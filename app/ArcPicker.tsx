@@ -1,9 +1,10 @@
 import {useLayoutEffect,useRef,useState,type CSSProperties,type PointerEvent,type KeyboardEvent} from "react";
-import {patterns,landscapes,isPattern,decorations,ribbons,silk,type Wrapping,type Ribbon} from "./data";
+import {patterns,brandPatterns,landscapes,collectionOf,decorations,ribbons,silk,previewSrc,type Wrapping,type Ribbon} from "./data";
 
-const tabs={decor:"Декор",ribbon:"Ленты",design:"Пейзажи",pattern:"Паттерны"};
+const tabs={decor:"Декор",ribbon:"Ленты",design:"Пейзажи",pattern:"Паттерны",brand:"Фирменные"};
 type Tab=keyof typeof tabs;
-const sets={decor:decorations,ribbon:ribbons,design:landscapes,pattern:patterns};
+const sets={decor:decorations,ribbon:ribbons,design:landscapes,pattern:patterns,brand:brandPatterns};
+const isBackground=(tab:Tab)=>tab!=="decor" && tab!=="ribbon";
 const icons={
   back:<path d="m9 5-6 6 6 6M3 11h10a7 7 0 0 1 7 7"/>,
   next:<path d="m15 5 6 6-6 6m6-6H11a7 7 0 0 0-7 7"/>,
@@ -15,6 +16,7 @@ const icons={
   decor:<><path d="M10 10C7 3 2 3 2 8c0 3.5 3.5 4 8 4m4-2c3-7 8-7 8-2 0 3.5-3.5 4-8 4M10 13l-6 6 4-.3 1 2.3 3-7 3 7 1-2.3 4 .3-6-6"/><rect x="10" y="9" width="4" height="5" rx="1.5"/></>,
   ribbon:<><path d="M8 3h8v18l-4-3-4 3V3ZM8 7h8"/></>,
   pattern:<path d="m12 2 4 4-4 4-4-4zM6 8l4 4-4 4-4-4zm12 0 4 4-4 4-4-4zm-6 6 4 4-4 4-4-4z"/>,
+  brand:<><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19M4.6 6.1Q12 10 19.4 6.1M4.6 17.9Q12 14 19.4 17.9"/></>,
   design:<><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3.5 17 4.5-4 4 3 4.5-6 4.5 5"/></>,
 };
 export function Glyph({name}:{name:keyof typeof icons}) {
@@ -29,7 +31,7 @@ type Drag={x:number;step:number;index:number;id:number;distance:number};
 function Track({tab,value,change,disabled}:Props & {tab:Tab}) {
   const options=Object.entries(sets[tab]) as [string,{title:string;src:string}|{title:string;swatch:string}][];
   const count=options.length;
-  const background=tab==="design" || tab==="pattern";
+  const background=isBackground(tab);
   const field=background?"design":tab;
   const selected=options.findIndex(([id])=>id===value[field]);
   const [pose,setPose]=useState(selected);
@@ -157,7 +159,7 @@ function Track({tab,value,change,disabled}:Props & {tab:Tab}) {
             className="arc-item" style={style} disabled={disabled}
             onClick={e=>{if(e.detail && suppressClick.current)return;select(pose+d)}}>
             {id==="none"?<Glyph name="remove"/>:"src" in choice?
-              <img src={choice.src} alt="" draggable={false}/>:
+              <img src={previewSrc(choice.src)} alt="" draggable={false}/>:
               <span className="swatch" style={{backgroundImage:silk(id as Ribbon)}}/>}
           </button>
         })}
@@ -171,12 +173,12 @@ function Track({tab,value,change,disabled}:Props & {tab:Tab}) {
 export default function ArcPicker(props:Props) {
   const [category,setTab]=useState<Tab>("pattern");
   const {value,change,disabled}=props;
-  const background=isPattern(value.design)?"pattern":"design";
-  const tab=category==="design" || category==="pattern"?background:category;
-  const last=useRef<Record<"pattern"|"design",Wrapping["design"]>>({pattern:"atlas",design:"canyon"});
+  const background=collectionOf(value.design);
+  const tab=isBackground(category)?background:category;
+  const last=useRef<Record<ReturnType<typeof collectionOf>,Wrapping["design"]>>({pattern:"atlas",design:"canyon",brand:"voyage"});
   useLayoutEffect(()=>{last.current[background]=value.design},[background,value.design]);
   function open(id:Tab) {
-    if((id==="design" || id==="pattern") && background!==id)
+    if(isBackground(id) && background!==id)
       change({...value,design:last.current[id]});
     setTab(id);
   }
@@ -190,7 +192,7 @@ export default function ArcPicker(props:Props) {
       </button>
       <div className="arc-tabs" role="group" aria-label="Что изменить">
         {(Object.keys(tabs) as Tab[]).map(id=><button type="button" key={id} disabled={disabled}
-          aria-pressed={tab===id} onClick={()=>open(id)}><Glyph name={id}/>{tabs[id]}</button>)}
+          aria-pressed={tab===id} aria-label={tabs[id]} title={tabs[id]} onClick={()=>open(id)}><Glyph name={id}/><span>{tabs[id]}</span></button>)}
       </div>
       <button className="arc-action corner" type="button" aria-label={label} title={label} disabled={disabled || bare}
         onClick={()=>change({...value,corner:value.corner==="bottom"?"top":"bottom"})}>

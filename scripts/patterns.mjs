@@ -1,25 +1,8 @@
-// Geometric print artwork for the 668 × 888 right-hand panel.
+// The original repeat patterns have extra bleed to the right of the 465 × 888 panel.
 // Run with node scripts/patterns.mjs. SVGs are self-contained; all motifs are paths.
-import {mkdirSync,writeFileSync} from "node:fs";
-const folder="public/patterns/";
-mkdirSync(folder,{recursive:true});
-const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
-const at=(x,y,r,s,body)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale('+s+')">'+body+'</g>';
-const path=(d,c,l,w=1)=>'<path d="'+d+'" fill="'+(c||"none")+'"'+(l?' stroke="'+l+'" stroke-width="'+w+'"':'')+'/>';
-const line=(d,c,w)=>path(d,null,c,w);
-const circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
-const rect=(x,y,w,h,c,rx=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+c+'"/>';
-const use=(id,x=0,y=0,r=0,s=1)=>at(x,y,r,s,'<use href="#'+id+'"/>');
-const def=(id,body)=>'<g id="'+id+'">'+body+'</g>';
+import {repeat,at,path,line,circle,rect,use,def,flare,rosette,grid,save} from "./pattern-art.mjs";
+import "./brand-patterns.mjs";
 const cream="#fff8e6",milk="#fffcf2",sun="#ffb528",ruby="#f14732",navy="#153957",mint="#3dbda2";
-const flare=(x,y,size,c)=>at(x,y,0,size/10,path('M0-12 Q2-2 10 0 Q2 2 0 12 Q-2 2-10 0 Q-2-2 0-12',c));
-const rosette=(x,y,n,r,rx,ry,c,k)=>at(x,y,0,1,repeat(n,i=>'<ellipse cy="-'+r+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" transform="rotate('+(i*360/n)+')"/>')+circle(0,0,r*.54,k));
-const grid=(nx,ny,fn)=>repeat(ny,j=>repeat(nx,i=>fn(i,j)));
-const sharedEdge='M32 -5 Q-11 60 26 146 T25 296 T25 446 T25 596 T25 746 T25 896 H680 V-5Z';
-function save(name,bg,defs,body,edge=sharedEdge){
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="668" height="888" viewBox="0 0 668 888" stroke-linecap="round" stroke-linejoin="round"><defs><clipPath id="frame"><path d="'+edge+'"/></clipPath>'+defs+'</defs><g clip-path="url(#frame)">'+rect(0,0,668,888,bg)+body+'</g></svg>';
-  writeFileSync(folder+name+'.svg',svg);
-}
 // Travel stamps, printed in six inks and laid in diagonal rows.
 const birds=line('M23 27q6-3 10 4 2-9 10-10 M50 36q5-2 8 3 2-7 8-7',navy,2.4);
 const pieces=[
@@ -75,6 +58,6 @@ const contour=repeat(67,i=>{
   return (j?'L':'M')+Math.round(x)+' '+Math.round(y);
  });return line(pts+'Z',i%5?'#579080':'#dbbe80',i%5?1.4:2.7)
 });
-const trail='M-10 723 Q105 758 132 661T281 584 C411 598 556 405 435 361S123 353 209 229S543 251 534 72L545-30';
+const trail='M-10 723 Q85 758 107 661T208 584 C299 598 425 405 326 361S89 353 156 229S398 251 387 72L397-30';
 const stop=(x,y)=>circle(x,y,13,'#0d4c47')+circle(x,y,9,cream)+circle(x,y,5,ruby);
-save('topo','#0d4c47','',contour+'<path d="'+trail+'" fill="none" stroke="#fff4c8" stroke-width="4" stroke-dasharray="6 10"/>'+stop(132,661)+stop(435,361)+stop(209,229)+stop(534,72));
+save('topo','#0d4c47','',contour+'<path d="'+trail+'" fill="none" stroke="#fff4c8" stroke-width="4" stroke-dasharray="6 10"/>'+stop(107,661)+stop(326,361)+stop(156,229)+stop(387,72),465);

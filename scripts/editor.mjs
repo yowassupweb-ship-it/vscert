@@ -33,9 +33,11 @@ const inline=p=>"data:"+mimes[extname(p)]+";base64,"+readFileSync("public"+p).to
 const css=read("public/certificate.css").replace(/url\("(\/fonts\/[^"]+)"\)/g,(_,p)=>'url("' + inline(p) + '")');
 const assets={"/fonts/LICENSE":read("public/fonts/LICENSE")};
 for(const p of ["/background/canyon.png","/background/orig.jpg","/logo.svg","/background/aurora.webp","/background/autumn.webp","/background/coast.webp","/background/spring.webp","/decor/emerald.webp","/decor/flowers.webp","/decor/gold.webp","/decor/hearts.webp","/decor/orange.webp","/decor/pink.webp","/decor/red.webp","/decor/stars.webp","/decor/winter.webp"]) assets[p]=inline(p);
-for(const name of readdirSync("public/patterns").filter(f=>f.endsWith(".svg"))) {
-  const path="/patterns/"+name;
-  assets[path]=inline(path);
+for(const dir of ["/patterns", "/patterns/brand"]) {
+  for(const name of readdirSync("public"+dir).filter(f=>f.endsWith(".svg"))) {
+    const path=dir+"/"+name;
+    assets[path]=inline(path);
+  }
 }
 const license=[...new Set(["react","react-dom","scheduler"].map(name=>read("node_modules/"+name+"/LICENSE")))].join("\n");
 const js=read(join(dir,"editor.js")).replace(/<\/script/gi,"<\\/script");

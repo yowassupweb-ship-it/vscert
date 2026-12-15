@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "../public/certificate.css";
 
 export const metadata: Metadata = {
   title: "Подарочный сертификат · Вокруг света",
@@ -9,7 +10,6 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru">
-      <head><link rel="stylesheet" href="/certificate.css" /></head>
       <body>{children}</body>
     </html>
   );

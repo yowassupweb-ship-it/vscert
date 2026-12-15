@@ -1,6 +1,15 @@
 // Filled only in the optional single-file offline editor.
 export const assets = (globalThis as typeof globalThis & {certificateAssets?: Record<string,string>}).certificateAssets;
 export const asset = (path: string) => assets?.[path] || path;
+// In dev, let Next watch the SVGs and update the URL in an already open editor.
+// The server attachment and self-contained HTML still use the original public paths.
+export function previewSrc(src:string):string {
+  if(process.env.NODE_ENV==="development" && src.startsWith("/patterns/")) {
+    const name=src.slice("/patterns/".length,-4);
+    return require(`../public/patterns/${name}.svg`).default.src;
+  }
+  return src;
+}
 export const landscapes = {
   canyon: {title:"Каньон",alt:"Бирюзовая река в горах на закате",src:asset("/background/canyon.png")},
   coast: {title:"Морской бриз",alt:"Яхта у солнечного побережья",src:asset("/background/coast.webp")},
@@ -19,8 +28,25 @@ export const patterns = {
   tile:{title:"Азулежу",alt:"Лазурные и синие изразцы",src:asset("/patterns/tile.svg")},
   topo:{title:"Горные тропы",alt:"Золотые линии рельефа и маршрут на зелёном фоне",src:asset("/patterns/topo.svg")},
 };
-export const themes = {...landscapes,...patterns};
-export const isPattern=(d:Design)=>Object.prototype.hasOwnProperty.call(patterns,d);
+export const brandPatterns = {
+  voyage:{title:"Золотое кольцо",alt:"Белокаменный собор с тремя куполами на холме и извилистая тропа",src:asset("/patterns/brand/voyage.svg")},
+  dunes:{title:"Куршская коса",alt:"Сосна на песчаной дюне и узкая полоска берега у Балтийского моря",src:asset("/patterns/brand/dunes.svg")},
+  regatta:{title:"Алые паруса",alt:"Парусник на Неве между пролётами разведённого моста",src:asset("/patterns/brand/regatta.svg")},
+  town:{title:"Калининград",alt:"Белый маяк Рыбной деревни и фахверковые дома на берегу Преголи",src:asset("/patterns/brand/town.svg")},
+  murmansk:{title:"Мурманск",alt:"Ледокол среди льдин под северным сиянием",src:asset("/patterns/brand/murmansk.svg")},
+  baikal:{title:"Байкал",alt:"Два выступа скалы Шаманки на острове Ольхон и их отражение в озере",src:asset("/patterns/brand/baikal.svg")},
+  gzhel:{title:"Гжель",alt:"Розы и плавные мазки гжельской росписи в оранжево-красных тонах на белом",src:asset("/patterns/brand/gzhel.svg")},
+  folk:{title:"Хохлома",alt:"Кисти красной рябины и изогнутые листья хохломской росписи",src:asset("/patterns/brand/folk.svg")},
+  lace:{title:"Вологодское кружево",alt:"Ажурный цветок из оранжевой кружевной ленты на белом фоне",src:asset("/patterns/brand/lace.svg")},
+  torzhok:{title:"Золотошвеи",alt:"Оранжевая птица и цветы на белом фоне по мотивам золотного шитья Торжка",src:asset("/patterns/brand/torzhok.svg")},
+};
+export const themes = {...landscapes,...patterns,...brandPatterns};
+export function collectionOf(d:Design) {
+  if(Object.hasOwn(brandPatterns,d))return "brand";
+  if(Object.hasOwn(patterns,d))return "pattern";
+  return "design";
+}
+export const isPattern=(d:Design)=>collectionOf(d)!=="design";
 export const imageMime=(d:Design)=>isPattern(d)?"image/svg+xml":d==="canyon"?"image/png":d==="elbrus"?"image/jpeg":"image/webp";
 export const decorations = {
   none:{title:"Без декора",src:""},
@@ -57,6 +83,16 @@ export function silk(key:Ribbon) {
   return "linear-gradient(180deg,"+low+" 0%,"+high+" 3%,"+mid+" 6%,transparent 14%,transparent 83%,"+low+" 93%,"+high+" 97%,"+low+" 100%),linear-gradient(105deg,"+low+" 7%,"+mid+" 25%,"+high+" 36%,"+mid+" 43%,"+low+" 51%,"+mid+" 62%,"+high+" 74%,"+mid+" 83%,"+low+" 96%)";
 }
 export const accents:Record<Design,Decor[]>={
+ voyage:["red","orange","gold"],
+ dunes:["gold","orange","red"],
+ regatta:["orange","gold","red"],
+ town:["red","gold","flowers"],
+ murmansk:["winter","gold","red"],
+ baikal:["orange","gold","red"],
+ gzhel:["flowers","orange","red"],
+ folk:["flowers","red","gold"],
+ lace:["gold","red","winter"],
+ torzhok:["gold","red","orange"],
  atlas:["red","gold","orange","emerald"],
  sea:["gold","orange","stars","emerald"],
  lemon:["flowers","gold","orange","emerald"],

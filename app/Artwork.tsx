@@ -1,4 +1,4 @@
-import {type Gift, isPattern, themes, decorations, silk, plusYear, printDate, asset} from "./data";
+import {type Gift, isPattern, themes, decorations, silk, plusYear, printDate, asset, previewSrc} from "./data";
 
 export type Layout = {
   mode:"pair"|"rows"|"compact";
@@ -15,7 +15,7 @@ export default function Artwork({gift,layout,image,logo,ornament}:{
   const expires=plusYear(gift.issued);
   return (
     <article className={`sheet ${gift.design}${isPattern(gift.design)?" patterned":""}`} aria-label="Подарочный сертификат «Вокруг света»">
-      <img className="landscape" src={image || theme.src} alt={theme.alt} />
+      <img className="landscape" src={image || previewSrc(theme.src)} alt={theme.alt} />
       <div className={`wrapping ${gift.corner}`} aria-hidden="true">
         {gift.ribbon!=="none" && <span className="silk" style={{backgroundImage:silk(gift.ribbon)}}/>}
         {gift.decor!=="none" && <img className={`ornament ${gift.decor}`} src={ornament || decorations[gift.decor].src} alt="" key={gift.decor}/>}

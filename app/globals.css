@@ -234,19 +234,24 @@ details[open] summary {margin-bottom:14px}
     to {opacity:1;transform:translate(-50%,calc(0% - var(--anchor))) rotate(var(--tilt)) scale(1)}
   }
 }
-@container viewer (max-width:820px) {
+@container viewer (max-width:58rem) {
   .arc-action {padding:0;min-width:40px}
   .arc-action span {display:none}
   .arc-action svg {width:19px}
   .arc-tabs button {padding-inline:13px}
+}
+@container viewer (max-width:820px) {
   .styling .tools {gap:4px}
   .mix .shuffle span {display:none}
   .mix .shuffle {width:39px;padding:0;margin-left:2px}
   .commands .primary {padding-inline:13px}
 }
-@container viewer (max-width:600px) {
-  .arc-tabs button svg,.commands .download span {display:none}
+@container viewer (max-width:43rem) {
+  .arc-tabs button svg {display:none}
   .arc-tabs button {padding:0 13px;font-size:14px}
+}
+@container viewer (max-width:600px) {
+  .commands .download span {display:none}
   .arc-frame {height:133px}
   .commands .download {padding:0;width:40px}
   .commands .primary span {display:none}
@@ -254,11 +259,13 @@ details[open] summary {margin-bottom:14px}
   .commands .quiet,.mix .history {padding:0 8px}
   .commands .quiet {font-size:14px}
 }
-@container viewer (max-width:405px) {
+@container viewer (max-width:34rem) {
   .arc-actions {gap:3px}
   .arc-tabs button {min-height:33px;padding:0 6px;font-size:13px}
   .arc-action {min-width:32px}
   .arc-tabs {padding:3px}
+}
+@container viewer (max-width:405px) {
   .arc-picker {margin-top:15px}
   .arc-frame {margin-top:9px}
   .mix .history,.mix .shuffle {width:34px}
@@ -266,11 +273,19 @@ details[open] summary {margin-bottom:14px}
   .commands .quiet:first-child svg {display:none}
   .commands .primary,.commands .quiet.download {width:36px}
 }
-@container viewer (max-width:365px) {
+@container viewer (max-width:26rem) {
   .arc-tabs button {font-size:12px;padding:0 4px}
   .arc-tabs {gap:0}
   .arc-actions {gap:1px}
   .arc-action {min-width:28px}
+}
+@container viewer (max-width:22rem) {
+  .arc-tabs button:nth-child(-n+2) span {display:none}
+  .arc-tabs button:nth-child(-n+2) svg {display:block}
+}
+@container viewer (max-width:20rem) {
+  .arc-tabs button:nth-child(3) span {display:none}
+  .arc-tabs button:nth-child(3) svg {display:block}
 }
 @container arc (max-width:550px) {
   .arc-item {--edge:clamp(54px,15cqw,74px);opacity:var(--ma);visibility:var(--mv)}
